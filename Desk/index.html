@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasks</title>
+<link rel="icon" href="favicon.ico?v=10" sizes="any">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=10">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=10">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=10">
+<style>
+:root{--bg:#fafaf8;--card:#fff;--ink:#1c1c1a;--mute:#8a8a85;--line:#ebebe6;--red:#c0392b;--accent:#2f6f5e}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#1f1f1d;--ink:#ecebe6;--mute:#8d8c86;--line:#2c2c29;--red:#e06655;--accent:#6cbfa6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:40px 16px 80px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:20px}
+h1{font-size:26px;font-weight:650;margin:0;letter-spacing:-.02em}
+.meta{color:var(--mute);font-size:13px}
+.meta.err{color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:28px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:99px;padding:4px 11px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+section{margin-bottom:28px}
+h2{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px}
+h2.over{color:var(--red)}
+ul{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+li{display:flex;gap:12px;padding:12px 14px;border-top:1px solid var(--line);align-items:flex-start}
+li:first-child{border-top:0}
+li.gone{opacity:.35;text-decoration:line-through}
+.box{flex:none;width:18px;height:18px;margin-top:2px;border:1.5px solid var(--mute);border-radius:5px;cursor:pointer;background:none;padding:0}
+.box:hover{border-color:var(--accent)}
+li.gone .box{background:var(--accent);border-color:var(--accent)}
+.body{flex:1;min-width:0}
+.title{cursor:pointer}
+.detail{display:none;color:var(--mute);font-size:13.5px;margin-top:4px}
+li.open .detail{display:block}
+.side{flex:none;text-align:right;font-size:12.5px;color:var(--mute);white-space:nowrap}
+.side .due.over{color:var(--red);font-weight:600}
+.tag{display:block;font-size:11.5px;margin-top:2px}
+.sub{color:var(--mute);font-size:12.5px;margin-top:2px}
+.sub .prep{color:var(--accent);font-weight:600}
+.sub .miss{color:var(--red);font-weight:600}
+li.wait .title{color:var(--mute)}
+.empty{color:var(--mute);padding:20px 0}
+li.sel{background:color-mix(in srgb,var(--area,var(--accent)) 8%,var(--card));box-shadow:inset 3px 0 0 var(--area,var(--accent))}
+.view{border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:99px;padding:3px 10px;font-size:12.5px;cursor:pointer;margin-left:8px}
+.acts{display:none;margin-top:4px;gap:4px;justify-content:flex-end}
+li.sel .acts{display:flex}
+.act{border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:6px;padding:1px 7px;font-size:11.5px;cursor:pointer}
+.act:hover{color:var(--ink);border-color:var(--mute)}
+.tab{border:0;background:none;color:var(--mute);font:inherit;padding:0;margin-right:16px;cursor:pointer;letter-spacing:inherit}
+.tab.on{color:var(--ink)}
+.rg{display:flex;gap:6px;margin-top:6px;justify-content:flex-end}
+.rg button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:7px;padding:2px 10px;font-size:12.5px;cursor:pointer}
+.rg .go{border-color:var(--accent);color:var(--accent);font-weight:600}
+.rg .go:hover{background:var(--accent);color:#fff}
+.rg button:disabled{opacity:.5;cursor:default}
+li.rd .title{color:var(--mute)}
+.title a{color:inherit;text-decoration:none}.title a:hover{text-decoration:underline}
+.bub{display:inline-block;width:12px;height:10px;margin-left:6px;vertical-align:-1px;border:1.5px solid var(--area,var(--accent));border-radius:4px 4px 4px 1px}
+/* Open conversations */
+.convs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-bottom:28px}
+.conv{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--area,var(--accent));border-radius:10px;padding:8px 11px;cursor:pointer;min-width:0}
+.conv:hover,.conv.sel{background:color-mix(in srgb,var(--area,var(--accent)) 8%,var(--card))}
+.conv .ct{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv .cs{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.conv .dot{color:var(--area,var(--accent));margin-right:5px}
+.more{border:1px dashed var(--line);background:none;color:var(--mute);border-radius:10px;font-size:13px;cursor:pointer}
+/* Task chat */
+#chat{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);background:var(--card);border-left:1px solid var(--line);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s ease;z-index:10;box-shadow:-20px 0 40px -30px rgba(0,0,0,.35)}
+body.chatting #chat{transform:none}
+@media (min-width:1180px){body.chatting main{margin-left:max(16px,calc((100vw - 480px - 720px)/2))}}
+.ch-head{padding:18px 18px 14px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
+.ch-head .t{font-weight:600;font-size:15.5px;line-height:1.35}
+.ch-head .m{color:var(--mute);font-size:12.5px;margin-top:3px}
+.ch-head .d{color:var(--mute);font-size:13px;margin-top:8px;max-height:6.5em;overflow:auto;white-space:pre-line}
+.ch-x{margin-left:auto;flex:none;border:0;background:none;color:var(--mute);font-size:22px;line-height:1;cursor:pointer;padding:0 2px}
+.sq{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--area,var(--accent));border-radius:12px;padding:12px 16px;margin-bottom:28px;font-size:14px}
+.sq .h,.sq summary{font-size:12px;font-weight:600;color:var(--area,var(--accent));cursor:pointer}
+.sq p{margin:6px 0}
+.sq ul,.sq ol{margin:6px 0;padding-left:18px;background:none;border:0;border-radius:0;list-style:disc;overflow:visible}
+.sq li{display:list-item;padding:1px 0;border:0}
+.ch-sq{margin:0;border-radius:0;border-width:0 0 1px 3px;max-height:40vh;overflow:auto;flex:none}
+.ch-log{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:92%;font-size:14.5px;line-height:1.5;overflow-wrap:anywhere}
+.msg.henri{align-self:flex-end;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:14px 14px 4px 14px;white-space:pre-wrap}
+.msg.claudy{align-self:flex-start}
+.msg.claudy p{margin:0 0 8px}.msg.claudy p:last-child{margin:0}
+.msg.claudy ul,.msg.claudy ol{margin:4px 0 8px;padding-left:20px;background:none;border:0;border-radius:0;overflow:visible;list-style:disc}
+.msg.claudy ol{list-style:decimal}
+.msg.claudy li{display:list-item;padding:1px 0;border:0}
+.msg code{font:12.5px ui-monospace,Menlo,monospace;background:var(--line);padding:1px 4px;border-radius:4px}
+.msg .err{color:var(--red);font-size:13px}
+.tools{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tool{font:11.5px ui-monospace,Menlo,monospace;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+.tool.w{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.tool.x{color:var(--red)}
+.caret{display:inline-block;width:7px;height:14px;background:var(--mute);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.ch-hint{color:var(--mute);font-size:13.5px;text-align:center;margin:auto 0}
+.ch-in{border-top:1px solid var(--line);padding:12px 14px;display:flex;gap:8px;align-items:flex-end}
+.ch-in textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:14.5px;padding:9px 11px;max-height:180px;outline:none}
+.ch-in textarea:focus{border-color:var(--accent)}
+.ch-in button{flex:none;border:0;border-radius:10px;background:var(--accent);color:#fff;font:inherit;font-size:14px;font-weight:600;padding:9px 14px;cursor:pointer}
+.ch-in button.stop{background:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+  <header><h1><button class="tab on" data-tab="tasks">Tasks</button><button class="tab" data-tab="radar">Radar</button><button class="tab" data-tab="stats">Stats</button></h1><span><span class="meta" id="meta"></span><button class="view" id="view"></button></span></header>
+  <div class="convs" id="convs" hidden></div>
+  <div class="chips" id="chips"></div>
+  <div id="list"></div>
+</main>
+<aside id="chat" aria-label="Task chat">
+  <div class="ch-head"><div><div class="t" id="chT"></div><div class="m" id="chM"></div><div class="d" id="chD"></div></div><button class="ch-x" id="chX" title="Close (Esc)">&times;</button></div>
+  <details class="sq ch-sq" id="chPr" open hidden><summary>Prepared by Claudy</summary><div id="chPrB"></div></details>
+  <details class="sq ch-sq" id="chSq" hidden><summary id="chSqH"></summary><div id="chSqB"></div></details>
+  <div class="ch-log" id="chLog"></div>
+  <form class="ch-in" id="chF"><textarea id="chIn" rows="1" placeholder="Give details or ask Claudy…" title="Enter sends · Shift+Enter new line"></textarea><button id="chB">Send</button></form>
+</aside>
+<script>
+const AREAS = {academic:'Academic', business:'Business', exercise:'Exercise', nutrition:'Nutrition', travel:'Travel', culture:'Culture', growth:'Growth', nature:'Nature Finance', start:'START Munich', admin:'Admin'};
+// Area colours from the old 3D desk (archive/desk-v1); culture is new, admin uses the accent.
+const AREA_C = {academic:'#2E5AA7', business:'#C8372D', exercise:'#2B8A6E', nutrition:'#7A962E', travel:'#C9961A', culture:'#A8507A', growth:'#6F58A8', nature:'#3C7D4E', start:'#D97757'};
+const areaVar = a => AREA_C[a] ? `--area:${AREA_C[a]}` : '';
+const TODAY = new Date().toLocaleDateString('sv');            // YYYY-MM-DD, local time
+const WEEK = new Date(Date.now() + 7 * 864e5).toLocaleDateString('sv');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'});
+const meta = document.getElementById('meta');
+let TODOS = [], TRIAGE = {}, BRIEFS = {}, CHATS = [], filter = 'all', updated = '', showAll = false, moreConvs = false;
+let TAB = 'tasks', RADAR = [], APPS = {items: []};   // Radar view (Henri, 4 Dec 2026): Go puts a lead in the calendar, Skip files it
+
+const waiting = t => t.waiting_on && (!t.next_check || t.next_check > TODAY);   // parked on someone else until next_check
+const bucket = t => waiting(t) ? 'Waiting' : t.missed || (t.due && t.due < TODAY) ? 'Overdue' : !t.due ? 'No date' : t.due === TODAY ? 'Today' : t.due <= WEEK ? 'Next 7 days' : 'Later';
+const ORDER = ['Overdue', 'Today', 'Next 7 days', 'Later', 'No date', 'Waiting'];
+const IN2 = new Date(Date.now() + 2 * 864e5).toLocaleDateString('sv');
+const later = t => t.decision === 'later' && t.on > TODAY;          // hidden until its return date
+const withClaudy = t => t.decision === 'claudy';                    // handed to the 21:30 filing
+// The short pile (Henri, 2-3 Dec 2026): ranked papers + overdue + due within 2 days + prepared work; waiting, Later and handed papers stay off.
+const onPile = t => t._justDone || t._moved || !(waiting(t) || later(t) || withClaudy(t)) && (t.rank || t.missed || (t.due && t.due <= IN2) || t.prepared);
+const nextRun = () => { const d = new Date(); do d.setDate(d.getDate() + 1); while (d.getDay() !== 0 && d.getDay() !== 3); return d.toLocaleDateString('sv'); };   // focus job: Sun and Wed
+const OPEN_CHATS = () => CHATS.filter(c => TODOS.some(t => t.id === c.id && !t._justDone && (TRIAGE[t.id] || {}).decision !== 'done'));
+const sub = t => [waiting(t) ? 'Waiting on ' + esc(t.waiting_on) + (t.next_check ? ' · check ' + fmt(t.next_check) : '') : '',
+  withClaudy(t) ? 'With Claudy' : later(t) ? 'Later until ' + fmt(t.on) : '',
+  t.prepared ? '<span class="prep">Prepared</span>' : '',
+  t.missed ? `<span class="miss">Was due ${fmt(t.missed)}</span> · new date ${fmt(t.due)}` : ''].filter(Boolean).join(' · ');
+
+function render() {
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === TAB));
+  $('view').hidden = $('chips').hidden = TAB !== 'tasks';
+  if (TAB === 'radar') { $('convs').hidden = true; return renderRadar(); }
+  if (TAB === 'stats') { $('convs').hidden = true; return renderStats(); }
+  const open = TODOS.filter(t => ((TRIAGE[t.id] || {}).decision !== 'done' || t._justDone) && (showAll || onPile(t)));
+  const total = TODOS.filter(t => (TRIAGE[t.id] || {}).decision !== 'done').length;
+  $('view').textContent = showAll ? 'Short pile' : 'Show all ' + total;
+  renderConvs();
+  const areas = [...new Set(open.map(t => t.area))];
+  document.getElementById('chips').innerHTML = ['all', ...areas].map(a =>
+    `<button class="chip ${a === filter ? 'on' : ''}" data-a="${esc(a)}">${a === 'all' ? 'All ' + open.filter(t => !t._justDone).length : esc(AREAS[a] || a)}</button>`).join('');
+  const shown = open.filter(t => filter === 'all' || t.area === filter)
+    .sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
+  const html = ORDER.map(name => {
+    const rows = shown.filter(t => bucket(t) === name);
+    if (!rows.length) return '';
+    return `<section><h2 class="${name === 'Overdue' ? 'over' : ''}">${name} · ${rows.length}</h2><ul>${rows.map(t => `
+      <li data-id="${esc(t.id)}" style="${areaVar(t.area)}" class="${t._justDone ? 'gone' : ''} ${waiting(t) ? 'wait' : ''} ${CHAT && CHAT.id === t.id ? 'sel' : ''}">
+        <button class="box" title="Mark done"></button>
+        <div class="body"><div class="title">${esc(t.title)}${CHATS.some(c => c.id === t.id) ? `<span class="bub" style="${areaVar(t.area)}" title="Open conversation"></span>` : ''}</div>${sub(t) ? `<div class="sub">${sub(t)}</div>` : ''}<div class="detail">${t.done_when ? 'Done when: ' + esc(t.done_when) + '<br>' : ''}${esc(t.detail)}</div></div>
+        <div class="side">${t.due ? `<span class="due ${t.due < TODAY ? 'over' : ''}">${fmt(t.due)}</span>` : ''}<span class="tag">${esc(AREAS[t.area] || t.area)}</span>${t._justDone ? '' : t._moved ? `<div class="acts" style="display:flex"><button class="act" data-do="reset">Undo</button></div>` : `<div class="acts"><button class="act" data-do="later" title="Hide until the next focus run (counted)">Later</button><button class="act" data-do="claudy" title="Claudy does or prepares it at 21:30">Hand to Claudy</button></div>`}</div>
+      </li>`).join('')}</ul></section>`;
+  }).join('');
+  const closed = showAll ? TODOS.filter(t => (TRIAGE[t.id] || {}).by === 'claudy' && (filter === 'all' || t.area === filter))
+    .sort((a, b) => ((TRIAGE[b.id] || {}).on || '').localeCompare((TRIAGE[a.id] || {}).on || '')) : [];
+  const closedHtml = closed.length ? `<section><h2>Closed by Claudy, not by you · ${closed.length}</h2><ul>${closed.map(t => `
+      <li data-id="${esc(t.id)}" class="wait"><div class="body"><div class="title">${esc(t.title)}</div><div class="sub">${esc(TRIAGE[t.id].note || 'No reason logged')} · ${fmt(TRIAGE[t.id].on)}</div></div>
+      <div class="side"><span class="tag">${esc(AREAS[t.area] || t.area)}</span><button class="act" data-do="reset" title="Put it back on your list">Reopen</button></div></li>`).join('')}</ul></section>` : '';
+  const sq = filter !== 'all' && BRIEFS[filter] ? `<div class="sq" style="${areaVar(filter)}"><div class="h">Status quo · ${esc(AREAS[filter] || filter)}</div>${md(BRIEFS[filter])}</div>` : '';
+  document.getElementById('list').innerHTML = sq + ((html + closedHtml) || '<p class="empty">Nothing open. Rare. Enjoy it.</p>');
+}
+
+async function decide(t, decision) {   // Later / Hand to Claudy / Undo, same endpoint as the Done tick
+  const on = decision === 'later' ? nextRun() : TODAY;
+  if (decision === 'reset') { delete t._moved; delete t.decision; delete t.on; delete TRIAGE[t.id]; }
+  else { t._moved = true; t.decision = decision; t.on = on; }
+  render();
+  try {
+    const r = await fetch('/api/triage', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Claudy': '1'}, body: JSON.stringify({id: t.id, decision, on})});
+    if (!r.ok) throw new Error(r.status);
+    meta.className = 'meta'; meta.textContent = updated;
+  } catch (e) {
+    meta.className = 'meta err'; meta.textContent = 'Not saved: is the Desk server running?';
+  }
+}
+
+function renderConvs() {
+  const list = OPEN_CHATS(), el = $('convs');
+  el.hidden = !list.length;
+  const shown = moreConvs ? list : list.slice(0, 4);
+  el.innerHTML = shown.map(c => {
+    const t = TODOS.find(x => x.id === c.id);
+    const mine = c.role === 'claudy';   // Claudy spoke last: Henri's move
+    return `<div class="conv ${CHAT && CHAT.id === c.id ? 'sel' : ''}" data-chat="${esc(c.id)}" style="${areaVar(t.area)}" title="${mine ? 'Your move' : 'You wrote last'}">
+      <div class="ct"><span class="dot">${mine ? '●' : '○'}</span>${esc(t.title)}</div>
+      <div class="cs">${esc(AREAS[t.area] || t.area)} · ${esc(c.at.slice(0, 10) === TODAY ? c.at.slice(11) : fmt(c.at.slice(0, 10)))} · ${esc(c.text.replace(/[*#`]/g, ''))}</div></div>`;
+  }).join('') + (list.length > 4 ? `<button class="more" id="moreConvs">${moreConvs ? 'Fewer' : '+' + (list.length - 4) + ' more'}</button>` : '');
+}
+
+function renderRadar() {
+  const open = RADAR.filter(r => !r.decision), done = RADAR.filter(r => r.decision);
+  const row = r => `<li data-r="${esc(r.id)}" class="${r.decision ? 'rd' : ''}">
+    <div class="body"><div class="title">${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.title)}</a>` : esc(r.title)}</div>
+      <div class="sub">${esc(r.why || '')}</div>
+      ${r.decision ? `<div class="sub">${r.decision === 'go' ? 'Going' : 'Skipped'}${r.cal ? ' · ' + esc(r.cal) : ''}</div>` : ''}</div>
+    <div class="side">${r.date ? `<span class="due">${fmt(r.date)}${r.start ? ' ' + esc(r.start) : ''}</span>` : ''}<span class="tag">${esc(r.aspect || '')}</span>
+      ${r.decision ? '' : `<div class="rg"><button class="skip" data-do="skip">Skip</button><button class="go" data-do="go" title="${r.date ? 'Put it in the calendar' : 'Mark as going (no date)'}">Go</button></div>`}</div></li>`;
+  const sec = (name, rows) => rows.length ? `<section><h2>${name} · ${rows.length}</h2><ul>${rows.map(row).join('')}</ul></section>` : '';
+  // One timeline (Henri, 8 Dec): every dated lead not skipped and not over, decided or not, next one first
+  const ahead = r => r.date && (r.last || r.date) >= TODAY && r.decision !== 'skip';
+  const when = r => r.date + ' ' + (r.start || '');
+  const soon = RADAR.filter(ahead).sort((a, b) => when(a).localeCompare(when(b)));
+  const rest = done.filter(r => !ahead(r)), past = open.filter(r => r.date && !ahead(r));
+  $('list').innerHTML = (sec('Coming up', soon) + sec('No date', open.filter(r => !r.date)) + sec('Past', past) +
+    sec('Decided', rest.sort((a, b) => (b.decided_on || '').localeCompare(a.decided_on || '')))) || '<p class="empty">Radar is empty.</p>';
+}
+
+// Stats (Henri, 8 Dec 2026): every application by kind, next hard date first; dropped ones at the bottom
+const STAGES = ['submitted', 'in progress', 'to do', 'considering', 'dropped'];
+function renderStats() {
+  const items = APPS.items || [];
+  const count = STAGES.map(s => [s, items.filter(i => i.stage === s).length]).filter(([, n]) => n);
+  const row = i => `<li class="${i.stage === 'dropped' ? 'rd' : ''}">
+    <div class="body"><div class="title">${esc(i.where ? i.where + ': ' + i.name : i.name)}</div>
+      <div class="sub">${esc(i.status || '')}</div>${i.next ? `<div class="sub">Next: ${esc(i.next)}</div>` : ''}</div>
+    <div class="side">${i.due ? `<span class="due ${i.due < TODAY && i.stage !== 'submitted' ? 'over' : ''}">${fmt(i.due)}</span>` : ''}<span class="tag stage">${esc(i.stage)}</span></div></li>`;
+  const sec = (name, rows) => rows.length ? `<section><h2>${name} · ${rows.length}</h2><ul>${rows.map(row).join('')}</ul></section>` : '';
+  const sort = rows => rows.sort((a, b) => STAGES.indexOf(a.stage) - STAGES.indexOf(b.stage) || (a.due || '9999').localeCompare(b.due || '9999'));
+  const kinds = [...new Set(items.map(i => i.kind))];
+  $('list').innerHTML = (count.length ? `<p class="sub">${count.map(([s, n]) => n + ' ' + s).join(' · ')}${APPS.updated ? ' · updated ' + fmt(APPS.updated) : ''}</p>` : '') +
+    (kinds.map(k => sec(k === 'University' ? 'Universities' : k + 's', sort(items.filter(i => i.kind === k)))).join('') || '<p class="empty">No applications on file.</p>');
+}
+async function loadStats() {
+  try { APPS = await fetch('/api/applications', {cache: 'no-store'}).then(r => r.json()); } catch (e) {}
+}
+
+async function loadRadar() {
+  try { RADAR = await fetch('/api/radar', {cache: 'no-store'}).then(r => r.json()); } catch (e) {}
+}
+
+async function radarDecide(btn) {
+  const r = RADAR.find(x => x.id === btn.closest('li').dataset.r);
+  btn.closest('.rg').querySelectorAll('button').forEach(b => b.disabled = true);
+  try {
+    const res = await fetch('/api/radar', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Claudy': '1'}, body: JSON.stringify({id: r.id, decision: btn.dataset.do})});
+    if (!res.ok) throw new Error(res.status);
+    Object.assign(r, await res.json());
+    meta.className = 'meta'; meta.textContent = updated;
+  } catch (e) {
+    meta.className = 'meta err'; meta.textContent = 'Not saved: is the Desk server running?';
+  }
+  render();
+}
+
+async function loadChats() {
+  try { CHATS = await fetch('/api/chats', {cache: 'no-store'}).then(r => r.json()); } catch (e) {}
+}
+
+async function setDone(t, done) {
+  const decision = done ? 'done' : 'reset';
+  if (done) TRIAGE[t.id] = {decision: 'done', on: TODAY}; else delete TRIAGE[t.id];
+  t._justDone = done;
+  render();
+  try {
+    const r = await fetch('/api/triage', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Claudy': '1'}, body: JSON.stringify({id: t.id, decision, on: TODAY})});
+    if (!r.ok) throw new Error(r.status);
+    meta.className = 'meta'; meta.textContent = updated;
+  } catch (e) {
+    meta.className = 'meta err'; meta.textContent = 'Not saved: is the Desk server running?';
+  }
+}
+
+document.addEventListener('click', e => {
+  const tab = e.target.closest('.tab');
+  if (tab) { TAB = tab.dataset.tab; if (TAB === 'radar') loadRadar().then(render); if (TAB === 'stats') loadStats().then(render); return render(); }
+  const rb = e.target.closest('.rg button');
+  if (rb) return radarDecide(rb);
+  if (e.target.closest('li[data-r]')) return;
+  const chip = e.target.closest('.chip');
+  if (chip) { filter = chip.dataset.a; return render(); }
+  if (e.target.id === 'view') { showAll = !showAll; return render(); }
+  if (e.target.id === 'moreConvs') { moreConvs = !moreConvs; return render(); }
+  const conv = e.target.closest('.conv');
+  if (conv) return openChat(TODOS.find(x => x.id === conv.dataset.chat));
+  const act = e.target.closest('.act');
+  if (act) return decide(TODOS.find(x => x.id === act.closest('li').dataset.id), act.dataset.do);
+  const li = e.target.closest('li[data-id]');
+  if (!li) return;
+  const t = TODOS.find(x => x.id === li.dataset.id);
+  if (e.target.closest('.box')) return setDone(t, !t._justDone);
+  openChat(t);
+});
+
+async function loadDesk() {
+  const desk = await fetch('/api/tasks', {cache: 'no-store'}).then(r => r.json());   // task files in topics/
+  const done = new Set(TODOS.filter(t => t._justDone).map(t => t.id));
+  TODOS = desk.todos.map(t => Object.assign(t, done.has(t.id) ? {_justDone: true} : {}));
+  updated = 'Updated ' + fmt(desk.updated.slice(0, 10));
+  meta.textContent = updated;
+}
+
+// ---- Task chat: one conversation per task, streamed from /api/chat (claude in the Claudy folder) ----
+const $ = id => document.getElementById(id);
+let CHAT = null, BUSY = null;   // BUSY = {id, ctrl} while Claudy answers
+
+function inline(s) {
+  return s.replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+}
+function md(text) {   // escaped first, then a small safe subset: paragraphs, lists, bold, code
+  let out = '', para = [], list = null;
+  const flushP = () => { if (para.length) out += `<p>${inline(para.join('<br>'))}</p>`; para = []; };
+  const flushL = () => { if (list) out += `<${list.tag}>${list.items.map(i => `<li>${inline(i)}</li>`).join('')}</${list.tag}>`; list = null; };
+  for (const line of esc(text).trim().split('\n')) {
+    const ul = line.match(/^\s*[-*] (.*)/), ol = line.match(/^\s*\d+[.)] (.*)/);
+    const tag = ul ? 'ul' : ol ? 'ol' : null;
+    if (tag) { flushP(); if (!list || list.tag !== tag) { flushL(); list = {tag, items: []}; } list.items.push((ul || ol)[1]); }
+    else if (!line.trim()) { flushP(); flushL(); }
+    else { flushL(); para.push(line); }
+  }
+  flushP(); flushL();
+  return out;
+}
+function chip(name, target) {
+  const short = String(target).split('/').slice(-2).join('/');
+  if (name === 'blocked') return `<span class="tool x" title="${esc(target)}">blocked · ${esc(short)}</span>`;
+  if (name === 'Edit' || name === 'Write') return `<span class="tool w" title="${esc(target)}">edited · ${esc(short)}</span>`;
+  if (name === 'Bash') return `<span class="tool${String(target).startsWith('added') ? ' w' : ''}">calendar · ${esc(target)}</span>`;
+  return `<span class="tool" title="${esc(target)}">${esc(name.toLowerCase())} · ${esc(short)}</span>`;
+}
+function addMsg(role, html) {
+  const log = $('chLog'), hint = log.querySelector('.ch-hint');
+  if (hint) hint.remove();
+  const el = document.createElement('div');
+  el.className = 'msg ' + role;
+  el.innerHTML = html;
+  log.appendChild(el);
+  log.scrollTop = log.scrollHeight;
+  return el;
+}
+function setBusy(on) {
+  const b = $('chB'), mine = BUSY && CHAT && BUSY.id === CHAT.id;
+  b.textContent = mine ? 'Stop' : 'Send';
+  b.classList.toggle('stop', !!mine);
+}
+
+function chHead(t) {
+  $('chT').textContent = t.title;
+  $('chM').textContent = [AREAS[t.area] || t.area, t.due ? 'due ' + fmt(t.due) : 'no date',
+    waiting(t) ? 'waiting on ' + t.waiting_on + (t.next_check ? ', check ' + fmt(t.next_check) : '') : ''].filter(Boolean).join(' · ');
+  $('chD').textContent = [t.done_when ? 'Done when: ' + t.done_when : '', t.detail || ''].filter(Boolean).join('\n');
+  $('chPr').hidden = !t.prepared;
+  $('chPrB').innerHTML = md((t.prepared || '').replace(/^## .*\n?/, ''));
+}
+
+async function openChat(t) {
+  CHAT = t;
+  document.body.classList.add('chatting');
+  chHead(t);
+  $('chSq').hidden = !BRIEFS[t.area];
+  $('chSq').style.cssText = areaVar(t.area);
+  $('chSqH').textContent = 'Status quo · ' + (AREAS[t.area] || t.area);
+  $('chSqB').innerHTML = md(BRIEFS[t.area] || '');
+  $('chLog').innerHTML = '<p class="ch-hint">Tell Claudy what you know or ask what\'s next.<br>Facts you give get written to the topic file and this task.</p>';
+  setBusy();
+  render();
+  $('chIn').focus();
+  let hist = [];
+  try { hist = await fetch('/api/chat?id=' + encodeURIComponent(t.id), {cache: 'no-store'}).then(r => r.json()); } catch (e) {}
+  if (CHAT !== t) return;
+  for (const m of hist) {
+    if (m.role === 'henri') addMsg('henri', esc(m.text));
+    else addMsg('claudy', md(m.text || '') + (m.tools && m.tools.length ? '<div class="tools">' + m.tools.map(p => chip('Edit', p)).join('') + '</div>' : '') + (m.error && m.error !== 'stopped' ? `<div class="err">${esc(m.error)}</div>` : ''));
+  }
+}
+
+function closeChat() { CHAT = null; document.body.classList.remove('chatting'); render(); }
+
+async function sendChat() {
+  if (BUSY && CHAT && BUSY.id === CHAT.id) return BUSY.ctrl.abort();   // Stop
+  const text = $('chIn').value.trim();
+  if (!text || !CHAT) return;
+  if (BUSY) { addMsg('claudy', '<div class="err">Claudy is still answering on another task. One at a time.</div>'); return; }
+  const task = CHAT, ctrl = new AbortController();
+  $('chIn').value = ''; $('chIn').style.height = '';
+  addMsg('henri', esc(text));
+  const el = addMsg('claudy', '<span class="caret"></span>');
+  let reply = '', tools = '', err = '', changed = [];
+  const paint = live => {
+    el.innerHTML = md(reply.replace(/\s*\[closed\]\s*$/, '')) + (live ? '<span class="caret"></span>' : '') + (tools ? `<div class="tools">${tools}</div>` : '') + (err ? `<div class="err">${esc(err)}</div>` : '');
+    const log = $('chLog'); log.scrollTop = log.scrollHeight;
+  };
+  BUSY = {id: task.id, ctrl}; setBusy();
+  try {
+    const r = await fetch('/api/chat', {method: 'POST', signal: ctrl.signal, headers: {'Content-Type': 'application/json', 'X-Claudy': '1'}, body: JSON.stringify({id: task.id, message: text})});
+    if (!r.ok) { err = (await r.json().catch(() => ({}))).error || 'Request failed (' + r.status + ')'; }
+    else {
+      const reader = r.body.getReader(), dec = new TextDecoder();
+      let buf = '';
+      for (;;) {
+        const {value, done} = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, {stream: true});
+        let i;
+        while ((i = buf.indexOf('\n')) >= 0) {
+          const line = buf.slice(0, i); buf = buf.slice(i + 1);
+          if (!line.trim()) continue;
+          const ev = JSON.parse(line);
+          if (ev.type === 'text') reply += ev.text;
+          else if (ev.type === 'tool') tools += chip(ev.name, ev.target);
+          else if (ev.type === 'error') err = ev.message;
+          else if (ev.type === 'done') changed = ev.changed || [];
+          if (el.isConnected) paint(true);
+        }
+      }
+    }
+  } catch (e) {
+    err = e.name === 'AbortError' ? 'Stopped.' : 'Lost the connection. Is the Desk server running?';
+  }
+  BUSY = null;
+  if (el.isConnected) { paint(false); setBusy(); }
+  await loadChats(); render();
+  if (changed.some(p => p.startsWith('topics/'))) {   // Claudy may have changed this task's file: refresh list and header
+    await loadDesk();
+    const fresh = TODOS.find(x => x.id === task.id);
+    if (fresh && CHAT && CHAT.id === task.id) { CHAT = fresh; chHead(fresh); }
+    render();
+  }
+}
+
+$('chF').addEventListener('submit', e => { e.preventDefault(); sendChat(); });
+$('chX').addEventListener('click', closeChat);
+$('chIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendChat(); } });
+$('chIn').addEventListener('input', e => { e.target.style.height = ''; e.target.style.height = Math.min(e.target.scrollHeight, 180) + 'px'; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && CHAT) closeChat(); });
+
+(async () => {
+  await loadDesk();
+  await Promise.all(Object.keys(AREAS).map(a => fetch(`briefs/${a}.md`, {cache: 'no-store'})
+    .then(r => r.ok ? r.text() : '').then(s => { if (s.trim()) BRIEFS[a] = s; }).catch(() => {})));
+  try { TRIAGE = await fetch('/api/triage', {cache: 'no-store'}).then(r => r.json()); } catch (e) {}
+  await loadChats();
+  render();
+})();
+</script>
+</body>
+</html>

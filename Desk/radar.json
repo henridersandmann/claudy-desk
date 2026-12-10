@@ -1,0 +1,49 @@
+[
+ {
+  "id": "demo-r1",
+  "title": "GenAI meetup: agents in production",
+  "aspect": "Business",
+  "link": "https://example.com/genai",
+  "why": "Free, 30 builders, talk on agent evals. Good room for the job search.",
+  "status": "Not started",
+  "date": "2026-12-16",
+  "start": "18:00"
+ },
+ {
+  "id": "demo-r2",
+  "title": "University campus day: trial lecture",
+  "aspect": "Academic",
+  "link": "https://example.com/campus",
+  "why": "Feel the programme before the deadline.",
+  "status": "Not started",
+  "date": "2027-01-30"
+ },
+ {
+  "id": "demo-r3",
+  "title": "Pre-Christmas student party",
+  "aspect": "Culture",
+  "link": "https://example.com/party",
+  "why": "Last one before the break.",
+  "status": "Not started",
+  "date": "2026-12-16"
+ },
+ {
+  "id": "demo-r4",
+  "title": "Climate-tech founder breakfast",
+  "aspect": "Business",
+  "link": "https://example.com/climate",
+  "why": "Small format, two nature-finance funds attending.",
+  "status": "Not started",
+  "date": "2026-12-15",
+  "start": "08:00",
+  "decision": "skip"
+ },
+ {
+  "id": "demo-r5",
+  "title": "Book: a sleep and focus protocol",
+  "aspect": "Personal Growth",
+  "link": "",
+  "why": "Open-ended; read over the break.",
+  "status": "Not started"
+ }
+]

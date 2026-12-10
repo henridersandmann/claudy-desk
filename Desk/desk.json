@@ -1,0 +1,59 @@
+{
+ "updated": "2026-12-10T07:00",
+ "brief": {
+  "headline": "Thursday: one deadline, one run, the rest can wait.",
+  "items": [
+   "Today: the Founders Associate application is due tomorrow. Send it tonight.",
+   "Run 30 min before noon: daylight resets the sleep schedule.",
+   "Essays start by Fri 18 Dec."
+  ]
+ },
+ "areas": [
+  {
+   "id": "business",
+   "name": "Business",
+   "state": "slip",
+   "line": "Two applications overdue since Monday.",
+   "next": "Send both by Friday"
+  },
+  {
+   "id": "academic",
+   "name": "Academic",
+   "state": "ok",
+   "line": "Both portals open; essays not started.",
+   "next": "Outline essays"
+  },
+  {
+   "id": "exercise",
+   "name": "Exercise",
+   "state": "over",
+   "line": "No sport this week.",
+   "next": "Run today"
+  }
+ ],
+ "deadlines": [
+  {
+   "date": "2026-12-11",
+   "area": "business",
+   "label": "Founders Associate application",
+   "hard": true,
+   "level": 3,
+   "id": "demo-apply-studio"
+  },
+  {
+   "date": "2027-01-15",
+   "area": "academic",
+   "label": "University B portal",
+   "hard": true,
+   "level": 3,
+   "id": "demo-essays"
+  }
+ ],
+ "flags": [
+  {
+   "label": "English test not booked",
+   "since": "2026-11-19",
+   "area": "academic"
+  }
+ ]
+}

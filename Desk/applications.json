@@ -1,0 +1,60 @@
+{
+  "updated": "2026-12-10",
+  "note": "Demo data: a fictional student's applications.",
+  "items": [
+    {
+      "kind": "University",
+      "name": "PPE",
+      "where": "University A",
+      "stage": "in progress",
+      "status": "Registered; portal open",
+      "next": "Motivation + reference",
+      "due": "2027-01-14"
+    },
+    {
+      "kind": "University",
+      "name": "International Business",
+      "where": "University B",
+      "stage": "submitted",
+      "status": "Waiting for ranking number",
+      "next": "Essays + CV",
+      "due": "2027-01-15"
+    },
+    {
+      "kind": "University",
+      "name": "Economics",
+      "where": "University C",
+      "stage": "dropped",
+      "status": "Dropped 4 Dec",
+      "next": "",
+      "due": ""
+    },
+    {
+      "kind": "Job",
+      "name": "Founders Associate Internship",
+      "where": "AI startup",
+      "stage": "to do",
+      "status": "Live posting",
+      "next": "Send by deadline",
+      "due": "2026-12-11"
+    },
+    {
+      "kind": "Job",
+      "name": "Investment team pool",
+      "where": "VC fund",
+      "stage": "submitted",
+      "status": "Sent 7 Dec",
+      "next": "Nudge 21 Dec",
+      "due": "2026-12-21"
+    },
+    {
+      "kind": "Programme",
+      "name": "Founder fellowship",
+      "where": "Accelerator",
+      "stage": "considering",
+      "status": "Info call done",
+      "next": "Decide",
+      "due": "2027-01-20"
+    }
+  ]
+}
